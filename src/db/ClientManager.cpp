@@ -2624,7 +2624,14 @@ int CClientManager::Process()
 	int pulses;
 
 	if (!(pulses = thecore_idle()))
+	{
+#ifdef OS_WINDOWS
+		Sleep(1);
+		return 1;
+#else
 		return 0;
+#endif
+	}
 
 	while (pulses--)
 	{

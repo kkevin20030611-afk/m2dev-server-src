@@ -899,11 +899,43 @@ void CInputMain::ItemMove(LPCHARACTER ch, const char * data)
 		ch->MoveItem(pinfo->Cell, pinfo->CellTo, pinfo->count);
 }
 
+struct FCollectItemAround
+{
+	LPCHARACTER ch;
+	std::vector<DWORD> itemVIDs;
+
+	FCollectItemAround(LPCHARACTER _ch) : ch(_ch) {}
+
+	void operator() (LPENTITY ent)
+	{
+		if (ent->IsType(ENTITY_ITEM))
+		{
+			LPITEM item = (LPITEM)ent;
+			if (DISTANCE_APPROX(ch->GetX() - item->GetX(), ch->GetY() - item->GetY()) < 1000)
+			{
+				itemVIDs.push_back(item->GetVID());
+			}
+		}
+	}
+};
+
 void CInputMain::ItemPickup(LPCHARACTER ch, const char * data)
 {
 	struct command_item_pickup * pinfo = (struct command_item_pickup*) data;
 	if (ch)
+	{
 		ch->PickupItem(pinfo->vid);
+
+		if (ch->GetSectree())
+		{
+			FCollectItemAround f(ch);
+			ch->GetSectree()->ForEachAround(f);
+			for (size_t i = 0; i < f.itemVIDs.size(); ++i)
+			{
+				ch->PickupItem(f.itemVIDs[i]);
+			}
+		}
+	}
 }
 
 void CInputMain::QuickslotAdd(LPCHARACTER ch, const char * data)

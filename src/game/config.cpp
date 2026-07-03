@@ -221,6 +221,10 @@ bool GetIPInfo()
 	HOSTENT* host_ent;
 	int n = 0;
 
+	strlcpy(g_szPublicIP, "127.0.0.1", sizeof(g_szPublicIP));
+	fprintf(stderr, "PUBLIC_IP: %s (local Windows)\n", g_szPublicIP);
+	return true;
+
 	if (WSAStartup(0x0101, &wsa_data)) {
 		return false;
 	}
